@@ -60,7 +60,7 @@ setup(
     #     'gba.data': ['**/*.csv', '**/*.ods']
     # },
     python_requires  = ">=3.9",
-    install_requires = ["cobra", "molmass", "numpy", "pandas", "gurobipy", "biopython", "IPython", "plotly", "pyexcel_xlsx", "pyexcel_ods3"],
+    install_requires = ["cobra", "molmass", "scipy", "numpy", "pandas", "gurobipy", "biopython", "IPython", "plotly", "pyexcel_xlsx", "pyexcel_ods3"],
     project_urls     = {
     "Source": "https://github.com/charlesrocabert/gbapy"
     },
