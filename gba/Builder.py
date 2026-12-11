@@ -783,7 +783,7 @@ class Builder:
         self.detect_missing_connections(True)
         if test_structure:
             self.detect_unproduced_metabolites(True)
-            self.detect_infeasible_loops(True)
+            self.detect_dilution_blocked_pairs(True)
             self.detect_dead_end_metabolites(True)
             self.detect_isolated_transporters(True)
     
@@ -911,7 +911,7 @@ class Builder:
                     connectivity_error = True
                     throw_message(MessageType.WARNING, f"Reaction {r_id} has no associated metabolite.")
         if not connectivity_error and verbose:
-            throw_message(MessageType.INFO, "No connectivity issues in the model.")
+            throw_message(MessageType.INFO, "No connectivity issue found in the model.")
         return {"protein_to_reaction":    p_to_r_vec,
                 "metabolite_to_reaction": m_to_r_vec,
                 "reaction_to_protein":    r_to_p_vec,
@@ -971,14 +971,14 @@ class Builder:
         not_produced = [m_id for m_id in met_to_met_connectivity if len(met_to_met_connectivity[m_id]["previous"]) == 0 and self.metabolites[m_id].species_location == SpeciesLocation.INTERNAL]
         if verbose:
             if len(not_produced) == 0:
-                throw_message(MessageType.INFO, "No unproduced metabolites in the model.")
+                throw_message(MessageType.INFO, "No unproduced metabolite found in the model.")
             for m_id in not_produced:
                 throw_message(MessageType.WARNING, f"Metabolite {m_id} is not produced by any reaction.")
         return not_produced
     
-    def detect_infeasible_loops( self, verbose: Optional[bool] = False ) -> list[list[str]]:
+    def detect_dilution_blocked_pairs( self, verbose: Optional[bool] = False ) -> list[list[str]]:
         """
-        Detect infeasible loops breaking the mass balance in the model.
+        Detect dilution-blocked metabolite pairs breaking the mass balance in the model.
 
         Parameters
         ----------
@@ -1034,7 +1034,7 @@ class Builder:
                     #met_to_met_connectivity[m_id]["next"] += [m_id for m_id in reaction.reactants if m_id not in current_list]
                     #met_to_rea_connectivity[m_id]["reactant"].append(reaction.id)
         #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#
-        # 2) Detect infeasible loops             #
+        # 2) Detect dilution-blocked pairs       #
         #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#
         in_a_loop = [m_id for m_id in met_to_met_connectivity if len(list(set(met_to_met_connectivity[m_id]["previous"]).intersection(met_to_met_connectivity[m_id]["next"]))) > 0 and self.metabolites[m_id].species_location == SpeciesLocation.INTERNAL]
         pairs     = []
@@ -1051,9 +1051,9 @@ class Builder:
                         pairs.append([m_id, c_id])
         if verbose:
             if len(pairs) == 0:
-                throw_message(MessageType.INFO, "No infeasible loops in the model.")
+                throw_message(MessageType.INFO, "No dilution-blocked metabolite pairs found in the model.")
             for m_id, c_id in pairs:
-                throw_message(MessageType.WARNING, f"Infeasible loop between {m_id} and {c_id}.")
+                throw_message(MessageType.WARNING, f"Dilution-blocked loop between {m_id} and {c_id}.")
         return pairs
     
     def detect_dead_end_metabolites( self, verbose: Optional[bool] = False ) -> list[str]:
@@ -1110,7 +1110,7 @@ class Builder:
                     if verbose:
                         throw_message(MessageType.WARNING, f"Metabolite {m_id} is a dead-end metabolite.")
         if verbose and len(dead_end) == 0:
-            throw_message(MessageType.INFO, "No dead-end metabolites in the model.")
+            throw_message(MessageType.INFO, "No dead-end metabolites found in the model.")
         return dead_end
 
     def detect_isolated_transporters( self, verbose: Optional[bool] = False ) -> list[str]:
@@ -1167,7 +1167,7 @@ class Builder:
                     if verbose:
                         throw_message(MessageType.WARNING, f"Metabolite {m_id} is solely imported.")
         if verbose and len(isolated) == 0:
-            throw_message(MessageType.INFO, "No isolated transporters in the model.")
+            throw_message(MessageType.INFO, "No isolated transporters found in the model.")
         return isolated
 
     #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#
